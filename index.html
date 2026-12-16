@@ -27,14 +27,14 @@ header b span{color:var(--gold)}
 header small{color:#78787f;font-size:13px}
 .disp{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;padding:8px 4px 14px;gap:4px}
 #note{color:#e6b446;font-size:15px;min-height:19px}
-#expr{color:#96969c;font-size:24px;min-height:29px;white-space:nowrap}
-#main{font-size:76px;font-weight:300;white-space:nowrap;line-height:1}
+#expr{color:#a5a5ab;font-size:24px;font-weight:500;min-height:29px;white-space:nowrap}
+#main{font-size:76px;font-weight:500;white-space:nowrap;line-height:1}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.pad button{aspect-ratio:1;border:0;border-radius:50%;font:400 30px/1 inherit;color:#fff;background:var(--dig);cursor:pointer;transition:filter .1s}
+.pad button{aspect-ratio:1;border:0;border-radius:50%;font-family:inherit;font-weight:600;line-height:1;font-size:calc(min(100vw,420px)*.11);color:#fff;background:var(--dig);cursor:pointer;transition:filter .1s}
 .pad button:active,.pad button.p{filter:brightness(1.45)}
-.pad .f{background:var(--fun);font-size:24px}
-.pad .o{background:var(--op);font-size:36px}
-.pad .g{background:var(--gold);color:var(--navy);font-weight:700;font-size:24px}
+.pad .f{background:var(--fun);font-size:calc(min(100vw,420px)*.075)}
+.pad .o{background:var(--op);font-size:calc(min(100vw,420px)*.12)}
+.pad .g{background:var(--gold);color:var(--navy);font-weight:800;font-size:calc(min(100vw,420px)*.075)}
 .pad .on{background:#fafafa;color:var(--op)}
 .pad .g.on{color:#b4821a}
 .pad button:focus-visible{outline:3px solid #fff;outline-offset:2px}
