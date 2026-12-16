@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AwaSoft Calculator</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AwaSoft Calc">
+<meta name="theme-color" content="#1e1e20">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--bg:#1e1e20;--dig:#3a3a3c;--fun:#5c5c5e;--op:#ff9f0a;--gold:#d4a537;--navy:#121c34}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.2 -apple-system,"Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{width:100%;max-width:420px;height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+header b span{color:var(--gold)}
+header small{color:#78787f;font-size:13px}
+.disp{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;padding:8px 4px 14px;gap:4px}
+#note{color:#e6b446;font-size:15px;min-height:19px}
+#expr{color:#96969c;font-size:24px;min-height:29px;white-space:nowrap}
+#main{font-size:76px;font-weight:300;white-space:nowrap;line-height:1}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pad button{aspect-ratio:1;border:0;border-radius:50%;font:400 30px/1 inherit;color:#fff;background:var(--dig);cursor:pointer;transition:filter .1s}
+.pad button:active,.pad button.p{filter:brightness(1.45)}
+.pad .f{background:var(--fun);font-size:24px}
+.pad .o{background:var(--op);font-size:36px}
+.pad .g{background:var(--gold);color:var(--navy);font-weight:700;font-size:24px}
+.pad .on{background:#fafafa;color:var(--op)}
+.pad .g.on{color:#b4821a}
+.pad button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hint{text-align:center;color:#69696f;font-size:13px;margin-top:12px}
+</style>
+<main>
+<header><b>Awa<span>Soft</span></b><small>Calculator</small></header>
+<div class="disp"><div id="note"></div><div id="expr"></div><div id="main">0</div></div>
+<div class="pad" id="pad"></div>
+<div class="hint">+% increase by %&nbsp;&nbsp;&nbsp;&nbsp;−% decrease by %</div>
+</main>
+<script>
+{
+const keys=[["⌫","f","B"],["AC","f","C"],["−%","g","M"],["÷","o","/"],["7","","7"],["8","","8"],["9","","9"],["×","o","*"],["4","","4"],["5","","5"],["6","","6"],["−","o","-"],["1","","1"],["2","","2"],["3","","3"],["+","o","+"],["+%","g","P"],["0","","0"],[".","","."],["=","o","="]];
+const pad=document.getElementById('pad');
+pad.innerHTML=keys.map(([l,c,id])=>`<button class="${c}" data-k="${id}" aria-label="${l}">${l}</button>`).join('');
+const $=id=>document.getElementById(id);
+let entry="0",acc=0,op="",typed=false,justEval=false,expr="",note="",err=false;
+const sym={"+":"+","-":"−","*":"×","/":"÷",P:"+",M:"−"};
+const sep=s=>{let n=s.startsWith("-");if(n)s=s.slice(1);let [i,f]=s.split(".");i=i.replace(/\B(?=(\d{3})+(?!\d))/g,",");return (n?"-":"")+i+(f!==undefined?"."+f:"")};
+const raw=v=>{let s=(Math.round(v*1e10)/1e10).toFixed(10).replace(/0+$/,"").replace(/\.$/,"");return s==="-0"?"0":s};
+const fmt=v=>!isFinite(v)?"Error":Math.abs(v)>=1e15?v.toPrecision(6):sep(raw(v));
+const val=()=>parseFloat(entry)||0;
+function calc(a,o,b){switch(o){case"+":return a+b;case"-":return a-b;case"*":return a*b;case"/":return b===0?NaN:a/b;case"P":return a*(1+b/100);case"M":return a*(1-b/100)}return b}
+function clear(){entry="0";acc=0;op="";typed=false;justEval=false;expr="";note="";err=false}
+function pend(){if(!op)return;expr=(op==="P"||op==="M")?`${fmt(acc)} ${sym[op]} ${typed?sep(entry):""}%`:`${fmt(acc)} ${sym[op]}${typed?" "+sep(entry):""}`}
+function digit(d){if(err||justEval)clear();if(!typed){entry="0";typed=true}
+ if(d==="."){if(!entry.includes("."))entry+="."}
+ else{if(entry.replace(/\D/g,"").length>=15)return;entry=entry==="0"?d:entry+d}
+ note="";pend()}
+function oper(o){if(err)clear();
+ if(op&&typed){const r=calc(acc,op,val());if(!isFinite(r)){err=true;expr="";return}acc=r;entry=raw(r)}
+ else if(!op||justEval)acc=val();
+ op=o;typed=false;justEval=false;note="";pend()}
+function equals(){if(err){clear();return}if(!op||!typed)return;
+ const a=acc,b=val(),r=calc(a,op,b);
+ if(!isFinite(r)){expr=`${fmt(a)} ${sym[op]} ${fmt(b)}`;err=true;op="";return}
+ if(op==="P"||op==="M"){expr=`${fmt(a)} ${sym[op]} ${fmt(b)}%`;const ch=r-a;note=`${op==="P"?"Increase":"Decrease"} of ${fmt(b)}%  =  ${ch>=0?"+":""}${fmt(ch)}`}
+ else{expr=`${fmt(a)} ${sym[op]} ${fmt(b)}`;note=""}
+ entry=raw(r);acc=r;op="";typed=false;justEval=true}
+function back(){if(err){clear();return}if(justEval){expr="";note="";justEval=false;return}if(!typed)return;
+ entry=entry.slice(0,-1);if(!entry||entry==="-")entry="0";pend()}
+function press(k){if(k==="B")back();else if(k==="C")clear();else if(k==="=")equals();else if("+-*/PM".includes(k))oper(k);else digit(k);draw()}
+function fit(el,max,min){el.style.fontSize=max+"px";const w=el.parentElement.clientWidth-8;let s=max;while(el.scrollWidth>w&&s>min){s-=2;el.style.fontSize=s+"px"}}
+function draw(){
+ let m=err?"Error":typed?sep(entry):fmt(val());if(op&&!typed)m=fmt(acc);
+ $('main').textContent=m;$('expr').textContent=expr;$('note').textContent=note;
+ fit($('main'),76,24);fit($('expr'),24,12);
+ for(const b of pad.children){const k=b.dataset.k;b.classList.toggle('on',!!op&&!typed&&k===op)}}
+pad.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+const map={Enter:"=","=":"=",Backspace:"B",Escape:"C",Delete:"C","%":"P",p:"P",P:"P",m:"M",M:"M",x:"*",X:"*",",":"."};
+document.addEventListener('keydown',e=>{let k=map[e.key]||e.key;if(/^[0-9.+\-*\/]$/.test(k)||"=BCPM".includes(k)&&k.length===1){e.preventDefault();press(k);const b=pad.querySelector(`[data-k="${CSS.escape(k)}"]`);if(b){b.classList.add('p');setTimeout(()=>b.classList.remove('p'),110)}}});
+addEventListener('resize',draw);
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
